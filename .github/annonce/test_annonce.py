@@ -117,7 +117,7 @@ class Annonce(unittest.TestCase):
         self.assertEqual(notes["allowed_mentions"], {"parse": []})
         self.assertIn(EMPREINTE, notes["embeds"][0]["description"])
         self.assertIn("0.3.2", notes["content"])
-        self.assertEqual([(m, c) for m, c, _, _ in demarrer], [("POST", "/webhooks/demarrer?wait=true")] * 2)
+        self.assertEqual([(m, c) for m, c, _, _ in demarrer], [("POST", "/webhooks/demarrer?wait=true")])
         fr = demarrer[0][2]["content"]
         self.assertNotIn("0.3.2", fr)             # #démarrer is fixed (Vincent, 2026-11-24): no version,
         self.assertNotIn(EMPREINTE, fr)           # no fingerprint, the notes carry it
@@ -127,12 +127,10 @@ class Annonce(unittest.TestCase):
         self.assertIn("DEMARRER_MESSAGES", sortie)  # the ids to put in the variable
 
     def test_ensuite_demarrer_est_modifie(self):
-        ids = "111111111111111111,222222222222222222"
-        code, _ = self.lancer({"release": self.release()}, DEMARRER_MESSAGES=ids)
+        code, _ = self.lancer({"release": self.release()}, DEMARRER_MESSAGES="111111111111111111")
         self.assertEqual(code, 0)
-        self.assertEqual([(m, c) for m, c, _, _ in Faux.recus[:2]],
-                         [("PATCH", "/webhooks/demarrer/messages/111111111111111111"),
-                          ("PATCH", "/webhooks/demarrer/messages/222222222222222222")])
+        self.assertEqual([(m, c) for m, c, _, _ in Faux.recus[:1]],
+                         [("PATCH", "/webhooks/demarrer/messages/111111111111111111")])
 
     def test_empreinte_absente_des_notes_rien_n_est_poste(self):
         with self.assertRaisesRegex(annonce.Refus, "pas dans les notes"):
@@ -162,8 +160,8 @@ class Annonce(unittest.TestCase):
         Faux.release = self.release()
         env = {"GITHUB_API_URL": self.base + "/api", "GITHUB_REPOSITORY": "SpottedBush/gradatim-releases",
                "GITHUB_TOKEN": "jeton"}
-        for notes, attendus in ((False, ["/webhooks/demarrer?wait=true"] * 2),
-                                (True, ["/webhooks/demarrer?wait=true"] * 2 + ["/webhooks/notes?wait=true"])):
+        for notes, attendus in ((False, ["/webhooks/demarrer?wait=true"]),
+                                (True, ["/webhooks/demarrer?wait=true", "/webhooks/notes?wait=true"])):
             with self.subTest(notes=notes):
                 Faux.recus = []
                 code, _ = self.lancer({"inputs": {"tag": "v0.3.2", "notes": notes}}, **env)
@@ -178,7 +176,7 @@ class Annonce(unittest.TestCase):
         self.assertEqual(code, 0)
 
     def test_mauvais_reglage_rien_n_est_poste(self):
-        for env in ({"DEMARRER_MESSAGES": "111111111111111111"}, {"DEMARRER_MESSAGES": "abc,def"},
+        for env in ({"DEMARRER_MESSAGES": "111111111111111111,222222222222222222"}, {"DEMARRER_MESSAGES": "abc,def"},
                     {"SALONS": "pas du json"}, {"SALONS": "[1]"},
                     {"DISCORD_NOTES": "https://exemple.com/api/webhooks/1/2"}):
             with self.subTest(env=env), self.assertRaises(annonce.Refus):
@@ -234,7 +232,7 @@ class Annonce(unittest.TestCase):
         modele = json.loads(annonce.MODELE.read_text(encoding="utf-8"))
         textes = annonce.rendre_demarrer(modele, "Gradatim-10.10.10-setup.exe", "A" * 64,
                                          {c: SALON_ID for c in modele["noms"]})
-        self.assertEqual(len(textes), 2)
+        self.assertEqual(len(textes), 1)  # one message since the server is French only (2026-12-01)
         for t in textes:
             self.assertLessEqual(len(t), annonce.MESSAGE_MAX)
             self.assertNotIn("A" * 64, t)         # fixed: the same text at every release

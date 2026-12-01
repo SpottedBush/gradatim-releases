@@ -8,7 +8,7 @@ At each published release:
 3. it posts the notes in #notes-de-version (secret DISCORD_NOTES, the channel's webhook);
 4. it rewrites the messages of #démarrer (secret DISCORD_DEMARRER) from demarrer.json ({installeur} and {empreinte}
    would be the installer's name and fingerprint; since 2026-11-24 the text is fixed and has neither). A webhook only edits its own messages: the first run posts them and prints their ids, which
-   Vincent puts in the variable DEMARRER_MESSAGES (« id1,id2 »); every run after that edits them.
+   Vincent puts in the variable DEMARRER_MESSAGES (one id since 2026-12-01: « id1 »); every run after that edits them.
 
 The variable SALONS ({"annonces": "<id>", ...}, optional) turns {#cle} into the channel's mention; without an id the
 text says #nom. A webhook's address is a secret: it is never printed. Standard library only, no dependency.

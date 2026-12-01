@@ -3,7 +3,7 @@
 #   DISCORD_NOTES     the webhook of #notes-de-version
 #   DISCORD_DEMARRER  the webhook of #démarrer
 # Variables (same page, « Variables » tab), not secret:
-#   DEMARRER_MESSAGES  the ids of the two messages of #démarrer, « id1,id2 » (the first run prints them)
+#   DEMARRER_MESSAGES  the id of the message of #démarrer, « id1 » (one message since 2026-12-01) (the first run prints them)
 #   SALONS             optional, {"annonces": "<id>", "notes": "<id>", "aide": "<id>", "bugs": "<id>"}
 # A manual run (Actions › Annonce Discord › Run workflow) rewrites #démarrer for a release already published, and
 # posts its notes again only when « notes » is ticked.
